@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shopping Store</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <h1>My Shopping Store</h1>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="#products">Products</a>
+        <a href="#register">Register</a>
+    </nav>
+</header>
+
+<section id="cart">
+    <div class="receipt">
+        <h2>MY SHOPPING STORE</h2>
+        <p class="receipt-subtitle">PURCHASE RECEIPT</p>
+
+        <hr>
+
+        <div class="receipt-header">
+            <span>ITEM</span>
+            <span>QTY</span>
+            <span>PRICE</span>
+            <span>AMOUNT</span>
+        </div>
+
+        <div id="cartItems">
+            Your cart is empty.
+        </div>
+
+        <hr>
+
+        <div class="receipt-total">
+            <strong>TOTAL</strong>
+            <strong id="cartTotal">0.00</strong>
+        </div>
+
+        <button id="placeOrderBtn" type="button">
+            PLACE ORDER
+        </button>
+
+        <p id="orderMessage"></p>
+
+        <p class="receipt-footer">THANK YOU FOR SHOPPING!</p>
+    </div>
+</section>
+<main>
+
+    <section id="register">
+        <h2>Create Account</h2>
+
+        <form id="registerForm">
+            <input type="text" id="name"
+                   placeholder="Full Name" required>
+
+            <input type="email" id="email"
+                   placeholder="Email" required>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <p id="message"></p>
+    </section>
+
+    <section id="products">
+        <h2>Our Products</h2>
+
+        <div id="productList" class="product-container">
+            Loading products...
+        </div>
+    </section>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
