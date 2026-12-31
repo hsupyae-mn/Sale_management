@@ -8,16 +8,26 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.transaction.annotation.Transactional;
+
 @Service
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ProductService(ProductRepository productRepository) {
-        this.productRepository = productRepository;
-    }
+    public ProductService(
+                ProductRepository productRepository,
+                ApplicationEventPublisher eventPublisher) {
 
-    public Product addProduct(ProductRequest request) {
+            this.productRepository = productRepository;
+            this.eventPublisher = eventPublisher;
+        }
+
+        @Transactional
+        public Product addProduct(ProductRequest request) {
 
         if (request.productName() == null ||
                 request.productName().isBlank()) {
@@ -40,8 +50,11 @@ public class ProductService {
         product.setPrice(request.price());
         product.setStockQuantity(request.stockQuantity());
 
-        return productRepository.save(product);
-    }
+        Product savedProduct = productRepository.save(product);
+
+        eventPublisher.publishEvent(new ShopDataChangedEvent());
+
+        return savedProduct;    }
 
     public List<Product> getAllProducts() {
         return productRepository.findAll();
@@ -70,7 +83,8 @@ public class ProductService {
         product.setActive(false);
 
         productRepository.save(product);
-    }
+
+        eventPublisher.publishEvent(new ShopDataChangedEvent());    }
 
     public Product updateProduct(Long id, ProductRequest request) {
 
@@ -95,8 +109,11 @@ public class ProductService {
         product.setPrice(request.price());
         product.setStockQuantity(request.stockQuantity());
 
-        return productRepository.save(product);
-    }
+        Product savedProduct = productRepository.save(product);
+
+        eventPublisher.publishEvent(new ShopDataChangedEvent());
+
+        return savedProduct;    }
 
     public Product restoreProduct(Long id) {
 
@@ -106,6 +123,9 @@ public class ProductService {
 
         product.setActive(true);
 
-        return productRepository.save(product);
-    }
+        Product savedProduct = productRepository.save(product);
+
+        eventPublisher.publishEvent(new ShopDataChangedEvent());
+
+        return savedProduct;    }
 }

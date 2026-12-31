@@ -7,19 +7,23 @@ import com.example.shop.entity.Customer;
 import com.example.shop.repository.CustomerRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
-
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.List;
 
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public CustomerService(CustomerRepository customerRepository){
-        this.customerRepository=customerRepository;
+    public CustomerService(
+            CustomerRepository customerRepository,
+            ApplicationEventPublisher eventPublisher) {
+
+        this.customerRepository = customerRepository;
+        this.eventPublisher = eventPublisher;
     }
-
-
+ @Transactional
     public Customer registerCustomer(CustomerRequest request){
 
         Customer customer = new Customer();
@@ -27,12 +31,18 @@ public class CustomerService {
         customer.setName(request.name());
         customer.setEmail(request.email());
 
-        return customerRepository.save(customer);
-    }
+        Customer savedCustomer = customerRepository.save(customer);
+
+        eventPublisher.publishEvent(new ShopDataChangedEvent());
+
+        return savedCustomer;    }
 
     public Customer addCustomer(Customer customer) {
-        return customerRepository.save(customer);
-    }
+        Customer savedCustomer = customerRepository.save(customer);
+
+        eventPublisher.publishEvent(new ShopDataChangedEvent());
+
+        return savedCustomer;    }
 
     @Transactional(readOnly = true)
     public List<CustomerReponse> getAllCustomer(){

@@ -14,7 +14,7 @@ import com.example.shop.repository.OrderRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.context.ApplicationEventPublisher;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -30,14 +30,18 @@ public class OrderService {
     private final CustomerRepository customerRepository;
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
+    private final ApplicationEventPublisher eventPublisher;
+
     public OrderService(
             CustomerRepository customerRepository,
             ProductRepository productRepository,
-            OrderRepository orderRepository) {
+            OrderRepository orderRepository,
+            ApplicationEventPublisher eventPublisher) {
 
         this.customerRepository = customerRepository;
         this.productRepository = productRepository;
         this.orderRepository = orderRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -161,11 +165,44 @@ public class OrderService {
         order.setTotalAmount(totalAmount);
 
         orderRepository.save(order);
-
+        eventPublisher.publishEvent(new ShopDataChangedEvent());
 // 9. Return success message
+        StringBuilder receipt = new StringBuilder();
 
-        return "Order placed successfully! Total amount: "
-                + totalAmount;
+        receipt.append("ORDER SUCCESSFUL!\n");
+        receipt.append("=========================\n");
+
+        receipt.append("Customer name: ")
+                .append(customer.getName())
+                .append("\n\n");
+
+        for (int i = 0; i < sortedItems.size(); i++) {
+
+            OrderItemRequest item = sortedItems.get(i);
+            Product product = products.get(i);
+
+            BigDecimal subtotal = product.getPrice()
+                    .multiply(BigDecimal.valueOf(item.quantity()));
+
+            receipt.append(product.getProductName())
+                    .append(" * ")
+                    .append(item.quantity())
+                    .append(" = ")
+                    .append(subtotal.toPlainString())
+                    .append("\n");
+        }
+        receipt.append("=========================");
+
+        receipt.append("\nTotal = ")
+                .append(totalAmount.toPlainString())
+                .append("\n");;
+
+        receipt.append("=========================");
+
+        receipt.append("\nTHANK YOU!");
+
+        return receipt.toString();
+
     }
 
     public BigDecimal calculateOrderTotal(Order order) {

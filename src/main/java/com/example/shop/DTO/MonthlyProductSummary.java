@@ -1,4 +1,10 @@
 package com.example.shop.DTO;
 
-public class MonthlyProductSummary {
+import java.math.BigDecimal;
+
+public record MonthlyProductSummary (
+    String productName,
+    Long quantitySold,
+    BigDecimal totalIncome){
+
 }
